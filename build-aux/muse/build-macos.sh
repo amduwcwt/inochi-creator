@@ -18,6 +18,12 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 # used under i2d-imgui/deps; 3.5 is the floor that accepts them.
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
+# The deps configure below does find_package(freetype) in config mode;
+# brew's freetype ships freetypeConfig.cmake under the brew prefix, so put
+# that prefix on CMake's search path. Exported so the deps cmake call (and
+# any other cmake call in this script) inherits it.
+export CMAKE_PREFIX_PATH="$(brew --prefix)"
+
 # --- sources (kit v12: i2d-imgui pinned at v0.8.0; dcv-i2d from upstream)
 if [ ! -d i2d-imgui ]; then
   git clone https://github.com/amduwcwt/i2d-imgui.git --recurse-submodules i2d-imgui
