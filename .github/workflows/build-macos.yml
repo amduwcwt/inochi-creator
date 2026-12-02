@@ -1,0 +1,35 @@
+name: build-macos
+
+# Builds "Inochi Creator.app" on a macOS runner by running the in-repo
+# kit v12 build chain (build-aux/muse/build-macos.sh) and uploads the
+# bundled .app as a workflow artifact.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [muse/build-base]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history: the creator build embeds version info derived
+          # from git (gitver); kit v12 has no gitver step of its own
+          # because it always builds from a full clone.
+          fetch-depth: 0
+
+      - name: Build Inochi Creator.app (kit v12 chain)
+        run: bash build-aux/muse/build-macos.sh
+
+      - name: Zip app bundle
+        run: ditto -c -k --keepParent "out/Inochi Creator.app" "Inochi-Creator-macos-arm64.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Inochi-Creator-macos-arm64
+          path: Inochi-Creator-macos-arm64.zip
+          if-no-files-found: error
