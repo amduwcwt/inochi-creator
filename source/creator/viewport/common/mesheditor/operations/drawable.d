@@ -488,7 +488,7 @@ protected:
             return;
         deformation = drawable.deformation.dup;
         auto param = incArmedParameter();
-        auto binding = cast(DeformationParameterBinding)(param? param.getBinding(drawable, "deform"): null);
+        auto binding = param ? cast(DeformationParameterBinding)(param.getBinding(drawable, "deform")) : null;
         if (binding is null) {
             deformation = drawable.deformation.dup;
             
