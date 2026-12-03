@@ -48,12 +48,16 @@ if [ ! -d dcv-i2d ]; then
 fi
 
 # kit v12: register the pinned local packages, then pin i2d-imgui in
-# dub.selections.json when that file exists.
+# dub.selections.json. A fresh CI checkout has no dub.selections.json,
+# and without the pin dub silently resolves the newest registry release
+# in the ~>0.8.0 range (0.8.1) instead of the add-local package; that
+# package's deps build then fails (run 47003663670: its FetchContent-
+# pulled cimgui master dropped the in-tree freetype path, and its
+# config-mode find_package(freetype) finds no config package). Create
+# the selections file when it is missing so the pin always lands.
 dub add-local i2d-imgui/ "0.8.0" || true
 dub add-local dcv-i2d/ "0.3.0" || true
-if [ -f dub.selections.json ]; then
-  python3 -c "import json; p='dub.selections.json'; d=json.load(open(p)); d.setdefault('versions',{})['i2d-imgui']='0.8.0'; json.dump(d, open(p,'w'), indent=2); print('pinned i2d-imgui ->', d['versions']['i2d-imgui'])"
-fi
+python3 -c "import json, os; p='dub.selections.json'; d=json.load(open(p)) if os.path.exists(p) else {'fileVersion': 1, 'versions': {}}; d.setdefault('versions',{})['i2d-imgui']='0.8.0'; json.dump(d, open(p,'w'), indent=2); print('pinned i2d-imgui ->', d['versions']['i2d-imgui'])"
 
 # kit v12: imgui pre-seed -- freetype optional deps off. The deps build is a
 # universal binary while brew freetype is arm64-only; harfbuzz/png/brotli
